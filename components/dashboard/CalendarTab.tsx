@@ -103,6 +103,7 @@ export function CalendarTab() {
   const [loading, setLoading] = useState(true)
   const [currentMonth, setCurrentMonth] = useState(new Date())
   const [isModalOpen, setIsModalOpen] = useState(false)
+  const [modalKey, setModalKey] = useState(0)
   const [selectedDay, setSelectedDay] = useState<Date | null>(null)
   const [isDayModal, setIsDayModal] = useState(false)
   const [submitting, setSubmitting] = useState(false)
@@ -175,6 +176,7 @@ export function CalendarTab() {
 
   const openAddForDay = (day: Date) => {
     setForm(p => ({ ...p, date: format(day, 'yyyy-MM-dd') }))
+    setModalKey(k => k + 1)
     setIsDayModal(false)
     setIsModalOpen(true)
   }
@@ -184,7 +186,7 @@ export function CalendarTab() {
       {/* Header */}
       <div className="flex items-center justify-between mb-4 flex-wrap gap-3">
         <h2 className="text-xl font-bold text-white">Calendar</h2>
-        <button onClick={() => { setForm(p => ({ ...p, date: format(new Date(), 'yyyy-MM-dd') })); setIsModalOpen(true) }}
+        <button onClick={() => { setForm(p => ({ ...p, date: format(new Date(), 'yyyy-MM-dd') })); setModalKey(k => k + 1); setIsModalOpen(true) }}
           className="flex items-center gap-2 px-4 py-2 bg-[#e6d54f] text-black font-bold text-sm uppercase rounded-lg hover:shadow-[0_0_15px_rgba(230,213,79,0.4)] transition-all">
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
@@ -358,7 +360,7 @@ export function CalendarTab() {
 
       {/* Add Event Modal */}
       <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title="Add Event">
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <form onSubmit={handleSubmit} className="space-y-5" key={modalKey}>
           <div>
             <label className="block text-sm font-semibold text-[#ccc] mb-2">Event Type</label>
             <select value={form.type} onChange={e => setForm(p => ({ ...p, type: e.target.value }))} className="input-field">
@@ -367,7 +369,7 @@ export function CalendarTab() {
           </div>
           <div>
             <label className="block text-sm font-semibold text-[#ccc] mb-2">Title <span className="text-red-500">*</span></label>
-            <IMESafeInput value={form.title} onValueChange={v => setForm(p => ({ ...p, title: v }))}
+            <IMESafeInput key={`title-${modalKey}`} value={form.title} onValueChange={v => setForm(p => ({ ...p, title: v }))}
               className="input-field" placeholder="Event title" required />
           </div>
           <div className="grid grid-cols-2 gap-4">
@@ -384,7 +386,7 @@ export function CalendarTab() {
           </div>
           <div>
             <label className="block text-sm font-semibold text-[#ccc] mb-2">Notes</label>
-            <IMESafeTextarea value={form.notes} onValueChange={v => setForm(p => ({ ...p, notes: v }))}
+            <IMESafeTextarea key={`notes-${modalKey}`} value={form.notes} onValueChange={v => setForm(p => ({ ...p, notes: v }))}
               className="input-field resize-none" rows={2} placeholder="Optional notes..." />
           </div>
           <div>

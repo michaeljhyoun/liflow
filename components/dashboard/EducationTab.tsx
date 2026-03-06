@@ -59,6 +59,7 @@ export function EducationTab() {
   const [loading, setLoading] = useState(true)
   const [filter, setFilter] = useState('all')
   const [isModalOpen, setIsModalOpen] = useState(false)
+  const [modalKey, setModalKey] = useState(0)
   const [editCourse, setEditCourse] = useState<Course | null>(null)
   const [gradCredits, setGradCredits] = useState(120)
   const [isSettingGrad, setIsSettingGrad] = useState(false)
@@ -87,12 +88,14 @@ export function EducationTab() {
   const openAdd = () => {
     setEditCourse(null)
     setForm({ name: '', code: '', credits: '3', semester: 'Spring 2026', color: '#6c5ce7', grade: '', status: 'completed' })
+    setModalKey(k => k + 1)
     setIsModalOpen(true)
   }
 
   const openEdit = (c: Course) => {
     setEditCourse(c)
     setForm({ name: c.name, code: c.code, credits: c.credits.toString(), semester: c.semester, color: c.color, grade: c.grade || '', status: c.status })
+    setModalKey(k => k + 1)
     setIsModalOpen(true)
   }
 
@@ -316,16 +319,16 @@ export function EducationTab() {
 
       {/* Modal */}
       <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title={editCourse ? 'Edit Course' : 'Add Course'}>
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <form onSubmit={handleSubmit} className="space-y-5" key={modalKey}>
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-semibold text-[#ccc] mb-2">Course Name <span className="text-red-500">*</span></label>
-              <IMESafeInput value={form.name} onValueChange={v => setForm(p => ({ ...p, name: v }))}
+              <IMESafeInput key={`name-${modalKey}`} value={form.name} onValueChange={v => setForm(p => ({ ...p, name: v }))}
                 className="input-field" placeholder="Calculus II" required />
             </div>
             <div>
               <label className="block text-sm font-semibold text-[#ccc] mb-2">Code <span className="text-red-500">*</span></label>
-              <IMESafeInput value={form.code} onValueChange={v => setForm(p => ({ ...p, code: v }))}
+              <IMESafeInput key={`code-${modalKey}`} value={form.code} onValueChange={v => setForm(p => ({ ...p, code: v }))}
                 className="input-field" placeholder="MATH201" required />
             </div>
           </div>

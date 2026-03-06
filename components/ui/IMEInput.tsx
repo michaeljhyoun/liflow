@@ -1,26 +1,30 @@
 'use client'
 
-import React, { useRef, useCallback, useEffect } from 'react'
+import React, { useRef, useCallback } from 'react'
 
-// IME-safe Input: 한글/중문/일문 IME 입력 시 커서 이탈 문제 해결
-// composition 중에는 controlled → uncontrolled 전환하여 커서 위치 유지
-interface IMESafeInputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'onChange' | 'value'> {
-  value: string
+/**
+ * IME-safe Input
+ * 
+ * 핵심 원칙: input은 완전 uncontrolled로 동작시키되,
+ * 외부 value 변경(모달 열릴 때 초기값 세팅)은 key prop으로 처리.
+ * 
+ * 사용법:
+ *   <IMESafeInput
+ *     key={modalOpenCount}   ← 모달 열릴 때마다 새 숫자로 바꿔서 리셋
+ *     defaultValue={form.task}
+ *     onValueChange={v => setForm(p => ({...p, task: v}))}
+ *   />
+ * 
+ * 또는 value + onValueChange 동시 사용도 지원 (내부에서 uncontrolled 처리)
+ */
+
+interface IMESafeInputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'onChange'> {
   onValueChange: (value: string) => void
+  value?: string
 }
 
-export function IMESafeInput({ value, onValueChange, className, ...props }: IMESafeInputProps) {
-  const inputRef = useRef<HTMLInputElement>(null)
+export function IMESafeInput({ onValueChange, value, defaultValue, className, ...props }: IMESafeInputProps) {
   const composingRef = useRef(false)
-  const prevValueRef = useRef(value)
-
-  // 외부 value 변경 시에만 DOM 업데이트 (composition 중에는 건드리지 않음)
-  useEffect(() => {
-    if (!composingRef.current && inputRef.current && inputRef.current.value !== value) {
-      inputRef.current.value = value
-    }
-    prevValueRef.current = value
-  }, [value])
 
   const handleChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     if (!composingRef.current) {
@@ -34,16 +38,16 @@ export function IMESafeInput({ value, onValueChange, className, ...props }: IMES
 
   const handleCompositionEnd = useCallback((e: React.CompositionEvent<HTMLInputElement>) => {
     composingRef.current = false
-    const newVal = (e.target as HTMLInputElement).value
-    onValueChange(newVal)
+    onValueChange((e.target as HTMLInputElement).value)
   }, [onValueChange])
 
+  // value가 있으면 defaultValue로 변환해서 uncontrolled로 동작
+  // key prop으로 외부에서 리셋 제어
   return (
     <input
       {...props}
-      ref={inputRef}
       className={className || 'input-field'}
-      defaultValue={value}
+      defaultValue={value !== undefined ? value : defaultValue}
       onChange={handleChange}
       onCompositionStart={handleCompositionStart}
       onCompositionEnd={handleCompositionEnd}
@@ -51,21 +55,13 @@ export function IMESafeInput({ value, onValueChange, className, ...props }: IMES
   )
 }
 
-// IME-safe Textarea
-interface IMESafeTextareaProps extends Omit<React.TextareaHTMLAttributes<HTMLTextAreaElement>, 'onChange' | 'value'> {
-  value: string
+interface IMESafeTextareaProps extends Omit<React.TextareaHTMLAttributes<HTMLTextAreaElement>, 'onChange'> {
   onValueChange: (value: string) => void
+  value?: string
 }
 
-export function IMESafeTextarea({ value, onValueChange, className, ...props }: IMESafeTextareaProps) {
-  const textareaRef = useRef<HTMLTextAreaElement>(null)
+export function IMESafeTextarea({ onValueChange, value, defaultValue, className, ...props }: IMESafeTextareaProps) {
   const composingRef = useRef(false)
-
-  useEffect(() => {
-    if (!composingRef.current && textareaRef.current && textareaRef.current.value !== value) {
-      textareaRef.current.value = value
-    }
-  }, [value])
 
   const handleChange = useCallback((e: React.ChangeEvent<HTMLTextAreaElement>) => {
     if (!composingRef.current) {
@@ -85,9 +81,8 @@ export function IMESafeTextarea({ value, onValueChange, className, ...props }: I
   return (
     <textarea
       {...props}
-      ref={textareaRef}
       className={className || 'input-field'}
-      defaultValue={value}
+      defaultValue={value !== undefined ? value : defaultValue}
       onChange={handleChange}
       onCompositionStart={handleCompositionStart}
       onCompositionEnd={handleCompositionEnd}

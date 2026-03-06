@@ -55,8 +55,10 @@ export function FinanceTab() {
   const [currentMonth, setCurrentMonth] = useState(new Date())
   const [subTab, setSubTab] = useState<'calendar' | 'recurring'>('calendar')
   const [isTransModal, setIsTransModal] = useState(false)
+  const [transModalKey, setTransModalKey] = useState(0)
   const [transType, setTransType] = useState<'income' | 'expense'>('income')
   const [isRecurModal, setIsRecurModal] = useState(false)
+  const [recurModalKey, setRecurModalKey] = useState(0)
   const [selectedDay, setSelectedDay] = useState<Date | null>(null)
   const [isDayModal, setIsDayModal] = useState(false)
   const [submitting, setSubmitting] = useState(false)
@@ -148,6 +150,7 @@ export function FinanceTab() {
   const openTransModal = (type: 'income' | 'expense', day?: Date) => {
     setTransType(type)
     setTransForm({ description: '', amount: '', date: day ? format(day, 'yyyy-MM-dd') : format(new Date(), 'yyyy-MM-dd'), category: '' })
+    setTransModalKey(k => k + 1)
     setIsDayModal(false)
     setIsTransModal(true)
   }
@@ -164,6 +167,7 @@ export function FinanceTab() {
         const data = await res.json()
         setFinances(prev => [...prev, data])
         setIsTransModal(false)
+        setTransModalKey(k => k + 1)
         showToast(`${transType === 'income' ? 'Income' : 'Expense'} added`)
       } else showToast((await res.json()).error || 'Failed', 'error')
     } catch { showToast('Network error', 'error') }
@@ -186,6 +190,7 @@ export function FinanceTab() {
         const data = await res.json()
         setRecurringItems(prev => [...prev, data])
         setIsRecurModal(false)
+        setRecurModalKey(k => k + 1)
         showToast('Recurring item added')
       } else showToast((await res.json()).error || 'Failed', 'error')
     } catch { showToast('Network error', 'error') }
@@ -434,10 +439,10 @@ export function FinanceTab() {
       {/* Add Transaction Modal */}
       <Modal isOpen={isTransModal} onClose={() => setIsTransModal(false)}
         title={transType === 'income' ? '+ Add Income' : '+ Add Expense'}>
-        <form onSubmit={handleTransSubmit} className="space-y-5">
+        <form onSubmit={handleTransSubmit} className="space-y-5" key={transModalKey}>
           <div>
             <label className="block text-sm font-semibold text-[#ccc] mb-2">Description <span className="text-red-500">*</span></label>
-            <IMESafeInput value={transForm.description} onValueChange={v => setTransForm(p => ({ ...p, description: v }))}
+            <IMESafeInput key={`trans-desc-${transModalKey}`} value={transForm.description} onValueChange={v => setTransForm(p => ({ ...p, description: v }))}
               className="input-field" placeholder={transType === 'income' ? 'Salary, freelance...' : 'Rent, groceries...'} required />
           </div>
           <div className="grid grid-cols-2 gap-4">
@@ -466,8 +471,8 @@ export function FinanceTab() {
       </Modal>
 
       {/* Add Recurring Modal */}
-      <Modal isOpen={isRecurModal} onClose={() => setIsRecurModal(false)} title="Add Recurring Item">
-        <form onSubmit={handleRecurSubmit} className="space-y-5">
+      <Modal isOpen={isRecurModal} onClose={() => { setIsRecurModal(false); setRecurModalKey(k => k + 1) }} title="Add Recurring Item">
+        <form onSubmit={handleRecurSubmit} className="space-y-5" key={recurModalKey}>
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-semibold text-[#ccc] mb-2">Type</label>
@@ -487,7 +492,7 @@ export function FinanceTab() {
           </div>
           <div>
             <label className="block text-sm font-semibold text-[#ccc] mb-2">Description <span className="text-red-500">*</span></label>
-            <IMESafeInput value={recurForm.description} onValueChange={v => setRecurForm(p => ({ ...p, description: v }))}
+            <IMESafeInput key={`recur-desc-${recurModalKey}`} value={recurForm.description} onValueChange={v => setRecurForm(p => ({ ...p, description: v }))}
               className="input-field" placeholder="e.g. Biweekly paycheck" required />
           </div>
           <div>

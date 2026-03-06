@@ -47,6 +47,7 @@ export function TodoTab() {
   const [loading, setLoading] = useState(true)
   const [filter, setFilter] = useState('all')
   const [isModalOpen, setIsModalOpen] = useState(false)
+  const [modalKey, setModalKey] = useState(0)
   const [form, setForm] = useState({
     task: '',
     priority: 'medium',
@@ -71,7 +72,10 @@ export function TodoTab() {
     }
   }
 
-  const resetForm = () => setForm({ task: '', priority: 'medium', color: '#e6d54f', hasDeadline: false, deadline: '', addToCalendar: false })
+  const resetForm = () => {
+    setForm({ task: '', priority: 'medium', color: '#e6d54f', hasDeadline: false, deadline: '', addToCalendar: false })
+    setModalKey(k => k + 1)
+  }
 
   const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -202,13 +206,14 @@ export function TodoTab() {
       )}
 
       {/* Modal */}
-      <Modal isOpen={isModalOpen} onClose={() => { setIsModalOpen(false); resetForm() }} title="Add New Task">
+      <Modal isOpen={isModalOpen} onClose={() => { setIsModalOpen(false); resetForm() }} title="Add New Task" key={modalKey}>
         <form onSubmit={handleAdd} className="space-y-5">
           <div>
             <label className="block text-sm font-semibold text-[#ccc] mb-2">
               Task Description <span className="text-red-500">*</span>
             </label>
             <IMESafeTextarea
+              key={`task-${modalKey}`}
               value={form.task}
               onValueChange={v => setForm(p => ({ ...p, task: v }))}
               className="input-field resize-none"
