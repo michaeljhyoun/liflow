@@ -1,0 +1,124 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              String    @id @default(cuid())
+  email           String    @unique
+  password        String
+  nickname        String
+  birthday        DateTime?
+  timezone        String    @default("America/New_York")
+  profileColor    String    @default("#e6d54f")
+  graduationCredits Int     @default(120)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  sessions        Session[]
+  todos           Todo[]
+  finances        Finance[]
+  recurringItems  RecurringItem[]
+  courses         Course[]
+  events          Event[]
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Todo {
+  id          String    @id @default(cuid())
+  task        String
+  priority    String    @default("medium")
+  color       String    @default("#e6d54f")
+  deadline    DateTime?
+  completed   Boolean   @default(false)
+  addToCalendar Boolean @default(false)
+  userId      String
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, completed])
+  @@index([deadline])
+}
+
+model Finance {
+  id          String   @id @default(cuid())
+  type        String
+  description String
+  amount      Float
+  date        DateTime
+  category    String?
+  userId      String
+  createdAt   DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, date])
+  @@index([type])
+}
+
+model RecurringItem {
+  id            String   @id @default(cuid())
+  type          String   // "income" | "expense"
+  description   String
+  amount        Float
+  frequency     String   // "biweekly" | "weekly" | "monthly"
+  lastPaidDate  DateTime?
+  dayOfMonth    Int?     // for monthly: 1-31
+  color         String   @default("#e6d54f")
+  isActive      Boolean  @default(true)
+  userId        String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Course {
+  id        String   @id @default(cuid())
+  name      String
+  code      String
+  credits   Int
+  semester  String
+  color     String   @default("#4ecdc4")
+  grade     String?
+  status    String   @default("completed") // "completed" | "inprogress" | "planned"
+  userId    String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, semester])
+}
+
+model Event {
+  id        String   @id @default(cuid())
+  type      String
+  title     String
+  date      DateTime
+  time      String?
+  notes     String?
+  color     String   @default("#e6d54f")
+  isRecurring Boolean @default(false)
+  todoId    String?
+  userId    String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, date])
+}
