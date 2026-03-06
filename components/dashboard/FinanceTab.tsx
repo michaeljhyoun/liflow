@@ -198,15 +198,31 @@ export function FinanceTab() {
   }
 
   const deleteFinance = async (id: string) => {
-    await fetch(`/api/finance/${id}`, { method: 'DELETE' })
-    setFinances(prev => prev.filter(f => f.id !== id))
-    showToast('Deleted')
+    try {
+      const res = await fetch(`/api/finance/${id}`, { method: 'DELETE' })
+      if (res.ok) {
+        setFinances(prev => prev.filter(f => f.id !== id))
+        showToast('Deleted')
+      } else {
+        showToast('Failed to delete', 'error')
+      }
+    } catch {
+      showToast('Network error', 'error')
+    }
   }
 
   const deleteRecurring = async (id: string) => {
-    await fetch(`/api/recurring/${id}`, { method: 'DELETE' })
-    setRecurringItems(prev => prev.filter(r => r.id !== id))
-    showToast('Deleted')
+    try {
+      const res = await fetch(`/api/recurring/${id}`, { method: 'DELETE' })
+      if (res.ok) {
+        setRecurringItems(prev => prev.filter(r => r.id !== id))
+        showToast('Deleted')
+      } else {
+        showToast('Failed to delete', 'error')
+      }
+    } catch {
+      showToast('Network error', 'error')
+    }
   }
 
   const getDayItems = (day: Date) => {

@@ -122,17 +122,6 @@ export function Header({ notifications = 0 }: HeaderProps) {
             </div>
           )}
         </div>
-
-        {/* Logout Button */}
-        <button
-          onClick={() => signOut({ callbackUrl: '/login' })}
-          className="w-8 h-8 md:w-9 md:h-9 flex items-center justify-center rounded-lg hover:bg-red-900/30 text-[#888] hover:text-red-400 transition-colors"
-          aria-label="Sign out"
-        >
-          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-          </svg>
-        </button>
       </div>
     </header>
   )

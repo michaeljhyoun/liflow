@@ -23,22 +23,28 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
-  const body = await request.json()
-  const { task, priority, color, deadline } = body
+  try {
+    const body = await request.json()
+    const { task, priority, color, deadline, addToCalendar } = body
 
-  if (!task) {
-    return NextResponse.json({ error: 'Task is required' }, { status: 400 })
+    if (!task?.trim()) {
+      return NextResponse.json({ error: 'Task is required' }, { status: 400 })
+    }
+
+    const todo = await prisma.todo.create({
+      data: {
+        task: task.trim(),
+        priority: priority || 'medium',
+        color: color || '#e6d54f',
+        deadline: deadline ? new Date(deadline) : null,
+        addToCalendar: addToCalendar === true,
+        userId: session.user.id,
+      },
+    })
+
+    return NextResponse.json(todo, { status: 201 })
+  } catch (error) {
+    console.error('Todo POST error:', error)
+    return NextResponse.json({ error: 'Server error' }, { status: 500 })
   }
-
-  const todo = await prisma.todo.create({
-    data: {
-      task,
-      priority: priority || 'medium',
-      color: color || '#e6d54f',
-      deadline: deadline ? new Date(deadline) : null,
-      userId: session.user.id,
-    },
-  })
-
-  return NextResponse.json(todo, { status: 201 })
 }

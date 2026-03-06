@@ -20,13 +20,7 @@ export function Modal({ isOpen, onClose, title, children, maxWidth = '500px' }: 
     if (isOpen) {
       document.addEventListener('keydown', handleEsc)
       document.body.style.overflow = 'hidden'
-      // Trap focus
-      setTimeout(() => {
-        const firstFocusable = modalRef.current?.querySelector(
-          'button, input, select, textarea, [tabindex]:not([tabindex="-1"])'
-        ) as HTMLElement
-        firstFocusable?.focus()
-      }, 100)
+      // NOTE: 자동 포커스 제거 — IME 입력 시 포커스가 이동해 커서 이탈 현상 유발
     }
     return () => {
       document.removeEventListener('keydown', handleEsc)
@@ -56,10 +50,8 @@ export function Modal({ isOpen, onClose, title, children, maxWidth = '500px' }: 
           padding: '1.5rem',
           maxWidth: maxWidth,
           maxHeight: '90vh',
-          // Mobile: full screen
           height: 'auto',
         }}
-        // Override for mobile
         role="document"
       >
         {/* Header */}
@@ -92,7 +84,7 @@ export function Modal({ isOpen, onClose, title, children, maxWidth = '500px' }: 
             left: 0 !important;
             right: 0 !important;
             border-radius: 1rem 1rem 0 0 !important;
-            max-height: 95vh !important;
+            max-height: 92vh !important;
             max-width: 100% !important;
           }
         }

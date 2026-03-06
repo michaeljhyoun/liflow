@@ -149,9 +149,11 @@ export function TodoTab() {
       if (res.ok) {
         setTodos(prev => prev.filter(t => t.id !== id))
         showToast('Task deleted')
+      } else {
+        showToast('Failed to delete task', 'error')
       }
     } catch {
-      showToast('Failed to delete task', 'error')
+      showToast('Network error', 'error')
     }
   }
 

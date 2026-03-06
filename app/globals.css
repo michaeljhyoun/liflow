@@ -154,15 +154,23 @@ body {
   }
 }
 
-/* Touch targets */
+/* Touch targets - 주요 interactive 요소에만 적용 */
 @media (max-width: 768px) {
-  button, a, input, select, textarea {
-    min-height: 44px;
-  }
-  
   .touch-target {
     min-height: 48px;
     min-width: 48px;
+  }
+
+  /* 폼 입력 요소만 터치 타겟 크기 보장 */
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="number"],
+  input[type="date"],
+  input[type="time"],
+  select,
+  textarea {
+    min-height: 44px;
   }
 }
 

@@ -19,6 +19,7 @@ export async function GET(request: NextRequest) {
       birthday: true,
       timezone: true,
       profileColor: true,
+      graduationCredits: true,
       createdAt: true,
     },
   })
@@ -32,41 +33,48 @@ export async function PATCH(request: NextRequest) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
-  const body = await request.json()
-  const { nickname, birthday, timezone, profileColor, email, password, newPassword } = body
+  try {
+    const body = await request.json()
+    const { nickname, birthday, timezone, profileColor, email, password, newPassword, graduationCredits } = body
 
-  const updateData: any = {}
+    const updateData: Record<string, unknown> = {}
 
-  if (nickname) updateData.nickname = nickname
-  if (birthday !== undefined) updateData.birthday = birthday ? new Date(birthday) : null
-  if (timezone) updateData.timezone = timezone
-  if (profileColor) updateData.profileColor = profileColor
-  if (email) updateData.email = email
+    if (nickname !== undefined) updateData.nickname = nickname
+    if (birthday !== undefined) updateData.birthday = birthday ? new Date(birthday) : null
+    if (timezone !== undefined) updateData.timezone = timezone
+    if (profileColor !== undefined) updateData.profileColor = profileColor
+    if (email !== undefined) updateData.email = email
+    if (graduationCredits !== undefined) updateData.graduationCredits = parseInt(graduationCredits)
 
-  if (newPassword && password) {
-    const user = await prisma.user.findUnique({ where: { id: session.user.id } })
-    if (!user) return NextResponse.json({ error: 'User not found' }, { status: 404 })
+    if (newPassword && password) {
+      const user = await prisma.user.findUnique({ where: { id: session.user.id } })
+      if (!user) return NextResponse.json({ error: 'User not found' }, { status: 404 })
 
-    const isValid = await bcrypt.compare(password, user.password)
-    if (!isValid) return NextResponse.json({ error: 'Current password incorrect' }, { status: 400 })
+      const isValid = await bcrypt.compare(password, user.password)
+      if (!isValid) return NextResponse.json({ error: 'Current password incorrect' }, { status: 400 })
 
-    updateData.password = await bcrypt.hash(newPassword, 10)
+      updateData.password = await bcrypt.hash(newPassword, 10)
+    }
+
+    const updated = await prisma.user.update({
+      where: { id: session.user.id },
+      data: updateData,
+      select: {
+        id: true,
+        email: true,
+        nickname: true,
+        birthday: true,
+        timezone: true,
+        profileColor: true,
+        graduationCredits: true,
+      },
+    })
+
+    return NextResponse.json(updated)
+  } catch (error) {
+    console.error('User PATCH error:', error)
+    return NextResponse.json({ error: 'Server error' }, { status: 500 })
   }
-
-  const updated = await prisma.user.update({
-    where: { id: session.user.id },
-    data: updateData,
-    select: {
-      id: true,
-      email: true,
-      nickname: true,
-      birthday: true,
-      timezone: true,
-      profileColor: true,
-    },
-  })
-
-  return NextResponse.json(updated)
 }
 
 export async function DELETE(request: NextRequest) {

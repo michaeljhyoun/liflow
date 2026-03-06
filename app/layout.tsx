@@ -6,8 +6,8 @@ import { Providers } from './providers'
 const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
-  title: 'Life Dashboard',
-  description: 'Personal Life Management Dashboard',
+  title: 'liflow',
+  description: 'Your personal life management hub',
 }
 
 export default function RootLayout({

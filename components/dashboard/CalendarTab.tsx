@@ -162,6 +162,8 @@ export function CalendarTab() {
         setEvents(prev => [...prev, data])
         setIsModalOpen(false)
         setIsDayModal(false)
+        setModalKey(k => k + 1)
+        setForm({ type: 'appointment', title: '', date: format(new Date(), 'yyyy-MM-dd'), time: '', notes: '', color: '#e6d54f' })
         showToast('Event added')
       } else showToast((await res.json()).error || 'Failed', 'error')
     } catch { showToast('Network error', 'error') }
@@ -169,9 +171,17 @@ export function CalendarTab() {
   }
 
   const handleDelete = async (id: string) => {
-    await fetch(`/api/events/${id}`, { method: 'DELETE' })
-    setEvents(prev => prev.filter(e => e.id !== id))
-    showToast('Deleted')
+    try {
+      const res = await fetch(`/api/events/${id}`, { method: 'DELETE' })
+      if (res.ok) {
+        setEvents(prev => prev.filter(e => e.id !== id))
+        showToast('Deleted')
+      } else {
+        showToast('Failed to delete', 'error')
+      }
+    } catch {
+      showToast('Network error', 'error')
+    }
   }
 
   const openAddForDay = (day: Date) => {

@@ -55,9 +55,9 @@ export default function LoginPage() {
           {/* Logo/Title */}
           <div className="text-center mb-8">
             <h1 className="text-3xl font-bold text-[#e6d54f] uppercase tracking-widest mb-2">
-              Life Dashboard
+              liflow
             </h1>
-            <p className="text-[#888] text-sm">Your personal management hub</p>
+            <p className="text-[#888] text-sm">Your personal life management hub</p>
           </div>
 
           {/* Card */}

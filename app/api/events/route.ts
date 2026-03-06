@@ -24,7 +24,7 @@ export async function POST(request: NextRequest) {
   }
 
   const body = await request.json()
-  const { type, title, date, time, notes, color } = body
+  const { type, title, date, time, notes, color, todoId } = body
 
   if (!type || !title || !date) {
     return NextResponse.json({ error: 'Required fields missing' }, { status: 400 })
@@ -38,6 +38,7 @@ export async function POST(request: NextRequest) {
       time: time || null,
       notes: notes || null,
       color: color || '#e6d54f',
+      todoId: todoId || null,
       userId: session.user.id,
     },
   })
