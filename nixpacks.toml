@@ -5,7 +5,12 @@ nixPkgs = ["nodejs_20", "openssl"]
 cmds = ["npm ci --include=dev"]
 
 [phases.build]
-cmds = ["npx prisma generate", "npm run build"]
+cmds = [
+  "npx prisma generate",
+  "npm run build",
+  "cp -r .next/static .next/standalone/.next/static",
+  "cp -r public .next/standalone/public"
+]
 
 [start]
 cmd = "npx prisma db push --force-reset && PORT=${PORT:-8080} HOSTNAME=0.0.0.0 node .next/standalone/server.js"
