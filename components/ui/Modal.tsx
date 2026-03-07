@@ -19,11 +19,10 @@ export function Modal({ isOpen, onClose, title, children, maxWidth = '520px' }: 
     }
     if (isOpen) {
       document.addEventListener('keydown', handleEsc)
-      document.body.style.overflow = 'hidden'
+      // body overflow 막지 않음 - backdrop 자체가 스크롤 처리
     }
     return () => {
       document.removeEventListener('keydown', handleEsc)
-      document.body.style.overflow = ''
     }
   }, [isOpen, onClose])
 
@@ -40,9 +39,10 @@ export function Modal({ isOpen, onClose, title, children, maxWidth = '520px' }: 
         zIndex: 9999,
         background: 'rgba(0,0,0,0.85)',
         display: 'flex',
-        alignItems: 'center',
+        alignItems: 'flex-start',
         justifyContent: 'center',
-        padding: '16px',
+        padding: '60px 16px 40px 16px',
+        overflowY: 'auto',
       }}
       onClick={onClose}
     >
@@ -55,9 +55,6 @@ export function Modal({ isOpen, onClose, title, children, maxWidth = '520px' }: 
           padding: '1.5rem',
           maxWidth: maxWidth,
           width: '100%',
-          maxHeight: 'calc(100vh - 32px)',
-          overflowY: 'auto',
-          overflowX: 'hidden',
         }}
         onClick={(e) => e.stopPropagation()}
       >
