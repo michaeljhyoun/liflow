@@ -41,7 +41,7 @@ export function Modal({ isOpen, onClose, title, children, maxWidth = '520px' }: 
         display: 'flex',
         alignItems: 'flex-start',
         justifyContent: 'center',
-        padding: '60px 16px 40px 16px',
+        padding: '20px 16px 20px 16px',
         overflowY: 'auto',
       }}
       onClick={onClose}
