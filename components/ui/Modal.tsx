@@ -33,7 +33,7 @@ export function Modal({ isOpen, onClose, title, children, maxWidth = '500px' }: 
   return (
     <div
       className="fixed inset-0 z-50 flex items-start justify-center modal-backdrop overflow-y-auto"
-      style={{ background: 'rgba(0,0,0,0.85)', paddingTop: '5vh', paddingBottom: '5vh' }}
+      style={{ background: 'rgba(0,0,0,0.85)', paddingTop: '3vh', paddingBottom: '3vh' }}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose()
       }}
@@ -51,6 +51,7 @@ export function Modal({ isOpen, onClose, title, children, maxWidth = '500px' }: 
           maxWidth: maxWidth,
           width: '100%',
           margin: 'auto',
+          minHeight: '60vh',
         }}
         role="document"
       >

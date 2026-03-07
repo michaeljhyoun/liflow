@@ -13,4 +13,4 @@ cmds = [
 ]
 
 [start]
-cmd = "npx prisma db push --force-reset && PORT=${PORT:-8080} HOSTNAME=0.0.0.0 node .next/standalone/server.js"
+cmd = "npx prisma db push && PORT=${PORT:-8080} HOSTNAME=0.0.0.0 node .next/standalone/server.js"
