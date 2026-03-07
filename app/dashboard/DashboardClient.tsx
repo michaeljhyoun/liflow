@@ -43,7 +43,6 @@ export default function DashboardClient() {
 
       {/* Main Content */}
       <main
-        className="overflow-y-auto"
         style={{
           marginTop: '82px',
           marginRight: '0',
