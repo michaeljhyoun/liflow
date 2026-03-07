@@ -9,7 +9,7 @@ cmds = [
   "npx prisma generate",
   "npm run build",
   "cp -r .next/static .next/standalone/.next/static",
-  "cp -r public .next/standalone/public"
+  "mkdir -p public && cp -r public .next/standalone/public"
 ]
 
 [start]
