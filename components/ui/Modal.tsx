@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useEffect } from 'react'
+import { createPortal } from 'react-dom'
 
 interface ModalProps {
   isOpen: boolean
@@ -11,87 +12,68 @@ interface ModalProps {
 }
 
 export function Modal({ isOpen, onClose, title, children, maxWidth = '520px' }: ModalProps) {
-  const scrollRef = useRef<HTMLDivElement>(null)
-
   useEffect(() => {
-    const handleEsc = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
-    }
-    if (isOpen) {
-      document.addEventListener('keydown', handleEsc)
-      // body overflow 막지 않음 - backdrop 자체가 스크롤 처리
-    }
-    return () => {
-      document.removeEventListener('keydown', handleEsc)
-    }
+    if (!isOpen) return
+    const handleEsc = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    document.addEventListener('keydown', handleEsc)
+    return () => document.removeEventListener('keydown', handleEsc)
   }, [isOpen, onClose])
 
-  if (!isOpen) return null
+  if (!isOpen || typeof window === 'undefined') return null
 
-  return (
+  return createPortal(
     <div
       style={{
         position: 'fixed',
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        height: '100%',
-        width: '100%',
-        zIndex: 9999,
-        background: 'rgba(0,0,0,0.85)',
-        display: 'flex',
-        alignItems: 'flex-start',
-        justifyContent: 'center',
-        padding: '16px',
-        boxSizing: 'border-box',
+        inset: 0,
+        zIndex: 99999,
+        backgroundColor: 'rgba(0,0,0,0.85)',
         overflowY: 'auto',
+        overflowX: 'hidden',
       }}
       onClick={onClose}
     >
       <div
-        ref={scrollRef}
         style={{
-          background: '#1a1a1a',
-          border: '2px solid #e6d54f',
-          borderRadius: '12px',
-          padding: '1.5rem',
-          maxWidth: maxWidth,
-          width: '100%',
-          maxHeight: 'calc(100dvh - 32px)',
-          overflowY: 'auto',
+          minHeight: '100%',
+          display: 'flex',
+          alignItems: 'flex-start',
+          justifyContent: 'center',
+          padding: '24px 16px',
+          boxSizing: 'border-box',
         }}
-        onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem' }}>
-          <h3 style={{ fontSize: '1.25rem', fontWeight: 700, color: '#e6d54f' }}>
-            {title}
-          </h3>
-          <button
-            onClick={onClose}
-            style={{
-              width: '2rem',
-              height: '2rem',
-              minWidth: '2rem',
-              borderRadius: '50%',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              border: '1px solid #555',
-              background: 'transparent',
-              color: '#888',
-              cursor: 'pointer',
-            }}
-          >
-            <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
+        <div
+          style={{
+            background: '#1a1a1a',
+            border: '2px solid #e6d54f',
+            borderRadius: '12px',
+            padding: '24px',
+            width: '100%',
+            maxWidth: maxWidth,
+            boxSizing: 'border-box',
+          }}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
+            <h3 style={{ fontSize: '1.2rem', fontWeight: 700, color: '#e6d54f', margin: 0 }}>
+              {title}
+            </h3>
+            <button
+              onClick={onClose}
+              style={{
+                width: 32, height: 32, borderRadius: '50%',
+                border: '1px solid #555', background: 'transparent',
+                color: '#888', cursor: 'pointer', fontSize: 18,
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                flexShrink: 0,
+              }}
+            >✕</button>
+          </div>
+          {children}
         </div>
-
-        {children}
       </div>
-    </div>
+    </div>,
+    document.body
   )
 }
