@@ -41,7 +41,8 @@ export function Modal({ isOpen, onClose, title, children, maxWidth = '520px' }: 
         display: 'flex',
         alignItems: 'flex-start',
         justifyContent: 'center',
-        padding: '20px 16px 20px 16px',
+        padding: '16px',
+        boxSizing: 'border-box',
         overflowY: 'auto',
       }}
       onClick={onClose}
@@ -55,6 +56,8 @@ export function Modal({ isOpen, onClose, title, children, maxWidth = '520px' }: 
           padding: '1.5rem',
           maxWidth: maxWidth,
           width: '100%',
+          maxHeight: 'calc(100dvh - 32px)',
+          overflowY: 'auto',
         }}
         onClick={(e) => e.stopPropagation()}
       >
