@@ -32,8 +32,8 @@ export function Modal({ isOpen, onClose, title, children, maxWidth = '500px' }: 
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center modal-backdrop"
-      style={{ background: 'rgba(0,0,0,0.85)' }}
+      className="fixed inset-0 z-50 flex items-start justify-center modal-backdrop overflow-y-auto"
+      style={{ background: 'rgba(0,0,0,0.85)', paddingTop: '5vh', paddingBottom: '5vh' }}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose()
       }}
@@ -43,14 +43,14 @@ export function Modal({ isOpen, onClose, title, children, maxWidth = '500px' }: 
     >
       <div
         ref={modalRef}
-        className="modal-content w-full md:w-auto md:rounded-xl overflow-y-auto"
+        className="modal-content w-full md:w-auto md:rounded-xl"
         style={{
           background: '#1a1a1a',
           border: '2px solid #e6d54f',
           padding: '1.5rem',
           maxWidth: maxWidth,
-          maxHeight: '90vh',
-          height: 'auto',
+          width: '100%',
+          margin: 'auto',
         }}
         role="document"
       >
@@ -79,13 +79,9 @@ export function Modal({ isOpen, onClose, title, children, maxWidth = '500px' }: 
       <style jsx>{`
         @media (max-width: 768px) {
           div[role="document"] {
-            position: fixed !important;
-            bottom: 0 !important;
-            left: 0 !important;
-            right: 0 !important;
             border-radius: 1rem 1rem 0 0 !important;
-            max-height: 92vh !important;
             max-width: 100% !important;
+            margin-top: auto !important;
           }
         }
       `}</style>
