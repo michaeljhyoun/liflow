@@ -20,7 +20,6 @@ export function Modal({ isOpen, onClose, title, children, maxWidth = '500px' }: 
     if (isOpen) {
       document.addEventListener('keydown', handleEsc)
       document.body.style.overflow = 'hidden'
-      // NOTE: 자동 포커스 제거 — IME 입력 시 포커스가 이동해 커서 이탈 현상 유발
     }
     return () => {
       document.removeEventListener('keydown', handleEsc)
@@ -31,61 +30,67 @@ export function Modal({ isOpen, onClose, title, children, maxWidth = '500px' }: 
   if (!isOpen) return null
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-start justify-center modal-backdrop overflow-y-auto"
-      style={{ background: 'rgba(0,0,0,0.85)', paddingTop: '3vh', paddingBottom: '3vh' }}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose()
-      }}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="modal-title"
-    >
+    <>
+      {/* 배경 dimmer */}
       <div
-        ref={modalRef}
-        className="modal-content w-full md:w-auto md:rounded-xl"
-        style={{
-          background: '#1a1a1a',
-          border: '2px solid #e6d54f',
-          padding: '1.5rem',
-          maxWidth: maxWidth,
-          width: '100%',
-          margin: 'auto',
-          minHeight: '60vh',
+        className="fixed inset-0 z-40"
+        style={{ background: 'rgba(0,0,0,0.85)' }}
+        onClick={onClose}
+      />
+
+      {/* 스크롤 컨테이너 */}
+      <div
+        className="fixed inset-0 z-50 overflow-y-auto"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) onClose()
         }}
-        role="document"
       >
-        {/* Header */}
-        <div className="flex items-center justify-between mb-6">
-          <h3
-            id="modal-title"
-            className="text-xl font-bold text-[#e6d54f]"
+        <div
+          style={{
+            minHeight: '100%',
+            display: 'flex',
+            alignItems: 'flex-start',
+            justifyContent: 'center',
+            padding: '40px 16px',
+          }}
+        >
+          <div
+            ref={modalRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="modal-title"
+            style={{
+              background: '#1a1a1a',
+              border: '2px solid #e6d54f',
+              borderRadius: '12px',
+              padding: '1.5rem',
+              maxWidth: maxWidth,
+              width: '100%',
+            }}
           >
-            {title}
-          </h3>
-          <button
-            onClick={onClose}
-            className="w-8 h-8 rounded-full flex items-center justify-center border border-[#555] text-[#888] hover:border-red-500 hover:text-red-400 hover:bg-red-900/20 transition-all"
-            aria-label="Close modal"
-          >
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
+            {/* Header */}
+            <div className="flex items-center justify-between mb-6">
+              <h3
+                id="modal-title"
+                className="text-xl font-bold text-[#e6d54f]"
+              >
+                {title}
+              </h3>
+              <button
+                onClick={onClose}
+                className="w-8 h-8 rounded-full flex items-center justify-center border border-[#555] text-[#888] hover:border-red-500 hover:text-red-400 hover:bg-red-900/20 transition-all"
+                aria-label="Close modal"
+              >
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            {children}
+          </div>
         </div>
-
-        {children}
       </div>
-
-      <style jsx>{`
-        @media (max-width: 768px) {
-          div[role="document"] {
-            border-radius: 1rem 1rem 0 0 !important;
-            max-width: 100% !important;
-            margin-top: auto !important;
-          }
-        }
-      `}</style>
-    </div>
+    </>
   )
 }
